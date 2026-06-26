@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview: {{ file_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a2e;
+            color: #eee;
+            min-height: 100vh;
+        }
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .preview-header {
+            padding: 1rem;
+            background: #16213e;
+            border-bottom: 1px solid #0f3460;
+        }
+        .preview-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: auto;
+            padding: 1rem;
+        }
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .preview-video, .preview-audio {
+            max-width: 100%;
+            max-height: 100%;
+        }
+        .preview-text {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            padding: 1rem;
+            background: #0f0f23;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 100%;
+            width: 100%;
+        }
+        .preview-pdf {
+            width: 100%;
+            height: 100%;
+        }
+        .file-info {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.875rem;
+            color: #888;
+        }
+        .file-info span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-container">
+        <!-- Header with file info -->
+        <div class="preview-header">
+            <h1 class="text-xl font-bold mb-2">{{ file_name }}</h1>
+            <div class="file-info">
+                <span>📁 {{ file_path }}</span>
+                {% if file_record %}
+                <span>📊 
+                    {% if file_record.file_size < 1024 %}
+                    {{ file_record.file_size }} B
+                    {% elif file_record.file_size < 1048576 %}
+                    {{ (file_record.file_size / 1024) | round(1) }} KB
+                    {% elif file_record.file_size < 1073741824 %}
+                    {{ (file_record.file_size / 1048576) | round(1) }} MB
+                    {% else %}
+                    {{ (file_record.file_size / 1073741824) | round(2) }} GB
+                    {% endif %}
+                </span>
+                {% if file_record.mime_type %}
+                <span>📋 {{ file_record.mime_type }}</span>
+                {% endif %}
+                {% if file_record.sha256_hash %}
+                <span title="{{ file_record.sha256_hash }}">🔐 SHA256: {{ file_record.sha256_hash[:16] }}...</span>
+                {% endif %}
+                {% if file_record.perceptual_hash %}
+                <span>🖼️ pHash: {{ file_record.perceptual_hash }}</span>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Preview content -->
+        <div class="preview-content">
+            {% if file_record %}
+                {% if file_record.mime_type and file_record.mime_type.startswith('image/') %}
+                    <img src="/preview{{ file_path }}" alt="{{ file_name }}" class="preview-image">
+                {% elif file_record.mime_type and file_record.mime_type.startswith('video/') %}
+                    <video controls class="preview-video">
+                        <source src="/preview{{ file_path }}" type="{{ file_record.mime_type }}">
+                        Your browser does not support video playback.
+                    </video>
+                {% elif file_record.mime_type and file_record.mime_type.startswith('audio/') %}
+                    <audio controls class="preview-audio">
+                        <source src="/preview{{ file_path }}" type="{{ file_record.mime_type }}">
+                        Your browser does not support audio playback.
+                    </audio>
+                {% elif file_record.mime_type == 'application/pdf' %}
+                    <iframe src="/preview{{ file_path }}" class="preview-pdf"></iframe>
+                {% elif file_record.mime_type and (file_record.mime_type.startswith('text/') or file_record.extension in ['.py', '.js', '.ts', '.json', '.xml', '.html', '.css', '.md', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.sh', '.bash']) %}
+                    <div class="preview-text" id="text-content">Loading...</div>
+                    <script>
+                        fetch('/preview{{ file_path }}')
+                            .then(response => response.text())
+                            .then(text => {
+                                document.getElementById('text-content').textContent = text;
+                            })
+                            .catch(err => {
+                                document.getElementById('text-content').textContent = 'Error loading file: ' + err;
+                            });
+                    </script>
+                {% else %}
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">📄</div>
+                        <div class="text-xl mb-2">Preview not available</div>
+                        <div class="text-gray-400 mb-4">{{ file_record.mime_type or 'Unknown file type' }}</div>
+                        <a href="/preview{{ file_path }}" 
+                           download="{{ file_name }}"
+                           class="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded">
+                            ⬇️ Download File
+                        </a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center">
+                    <div class="text-6xl mb-4">❓</div>
+                    <div class="text-xl">Unable to load file information</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

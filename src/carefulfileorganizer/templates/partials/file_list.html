@@ -1,0 +1,98 @@
+<!-- File list partial for HTMX -->
+<div class="file-list" data-current-path="{{ current_path }}">
+    <!-- Navigation bar -->
+    <div class="flex items-center gap-2 mb-2 text-sm text-gray-400">
+        {% if parent_path %}
+        <button class="flex items-center gap-1 px-2 py-1 bg-gray-700 hover:bg-gray-600 rounded"
+                hx-get="/api/browse?path={{ parent_path }}&pane={{ pane }}"
+                hx-target="#{{ pane }}-files"
+                onclick="document.getElementById('{{ pane }}-path-input').value = '{{ parent_path }}'">
+            ⬆️ Parent
+        </button>
+        {% endif %}
+        <span class="truncate">{{ current_path }}</span>
+    </div>
+
+    <!-- File items -->
+    <div class="space-y-1">
+        {% for item in items %}
+        <div class="file-item flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-700 cursor-pointer group"
+             draggable="true"
+             data-path="{{ item.path }}"
+             data-is-dir="{{ item.is_dir | lower }}"
+             data-name="{{ item.name }}"
+             data-pane="{{ pane }}"
+             ondragstart="handleDragStart(event)"
+             ondragover="handleDragOver(event)"
+             ondrop="handleDrop(event)"
+              oncontextmenu="showContextMenu(event, {{ item.path | tojson }}, {{ item.is_dir | lower }})"
+              {% if item.is_dir %}
+              hx-get="/api/browse?path={{ item.path | urlencode }}&pane={{ pane }}"
+              hx-target="#{{ pane }}-files"
+              hx-trigger="dblclick"
+              ondblclick="document.getElementById('{{ pane }}-path-input').value = {{ item.path | tojson }}"
+              {% else %}
+              ondblclick="openPreview({{ item.path | tojson }})"
+              {% endif %}>
+            
+            <!-- Icon -->
+            <span class="text-lg">
+                {% if item.is_dir %}
+                📁
+                {% elif item.extension in ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'] %}
+                🖼️
+                {% elif item.extension in ['.mp4', '.avi', '.mov', '.mkv', '.webm'] %}
+                🎬
+                {% elif item.extension in ['.mp3', '.wav', '.flac', '.ogg', '.m4a'] %}
+                🎵
+                {% elif item.extension in ['.pdf'] %}
+                📕
+                {% elif item.extension in ['.doc', '.docx', '.txt', '.md', '.rtf'] %}
+                📄
+                {% elif item.extension in ['.zip', '.tar', '.gz', '.rar', '.7z'] %}
+                📦
+                {% elif item.extension in ['.py', '.js', '.ts', '.java', '.cpp', '.c', '.h', '.rs', '.go'] %}
+                💻
+                {% else %}
+                📄
+                {% endif %}
+            </span>
+            
+            <!-- Name and info -->
+            <div class="flex-1 min-w-0">
+                <div class="truncate">{{ item.name }}</div>
+                {% if not item.is_dir and item.size %}
+                <div class="text-xs text-gray-500">
+                    {% if item.size < 1024 %}
+                    {{ item.size }} B
+                    {% elif item.size < 1048576 %}
+                    {{ (item.size / 1024) | round(1) }} KB
+                    {% elif item.size < 1073741824 %}
+                    {{ (item.size / 1048576) | round(1) }} MB
+                    {% else %}
+                    {{ (item.size / 1073741824) | round(2) }} GB
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Preview button (hidden by default, shown on hover) -->
+            {% if not item.is_dir %}
+            <button class="opacity-0 group-hover:opacity-100 px-2 py-1 bg-blue-600 hover:bg-blue-500 rounded text-xs"
+                    onclick="event.stopPropagation(); openPreview({{ item.path | tojson }})">
+                👁️
+            </button>
+            {% endif %}
+
+            <!-- Duplicate indicator -->
+            {% if item.is_duplicate %}
+            <span class="text-yellow-400 text-xs">⚠️ Duplicate</span>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="text-center text-gray-500 py-8">
+            📭 Empty directory
+        </div>
+        {% endfor %}
+    </div>
+</div>

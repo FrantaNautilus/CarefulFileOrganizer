@@ -1,0 +1,164 @@
+/* CarefulFileOrganizer Styles */
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
+}
+
+/* File item drag styles */
+.file-item {
+    transition: background-color 0.15s, transform 0.1s;
+}
+
+.file-item.dragging {
+    opacity: 0.5;
+    transform: scale(0.98);
+}
+
+.file-item.drag-over {
+    background-color: rgba(59, 130, 246, 0.3);
+    border: 2px dashed #3b82f6;
+}
+
+/* Pane drop zone styles */
+#source-files.drop-active,
+#target-files.drop-active {
+    background-color: rgba(59, 130, 246, 0.1);
+}
+
+/* Context menu */
+#context-menu {
+    min-width: 180px;
+}
+
+#context-menu button:hover {
+    background-color: #374151;
+}
+
+/* Action queue item animations */
+.queue-list > div {
+    animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Modal backdrop */
+.modal-backdrop {
+    backdrop-filter: blur(4px);
+}
+
+/* File type colors */
+.file-item[data-is-dir="true"] {
+    color: #fbbf24;
+}
+
+/* Selection highlight */
+.file-item.selected {
+    background-color: rgba(59, 130, 246, 0.4);
+    border-left: 3px solid #3b82f6;
+}
+
+/* Drag and drop visual feedback */
+.drag-source {
+    border: 2px solid #10b981;
+}
+
+.drag-target {
+    border: 2px solid #f59e0b;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    main {
+        flex-direction: column !important;
+    }
+    
+    #source-pane,
+    #target-pane {
+        width: 100% !important;
+        height: 50% !important;
+    }
+}
+
+/* Toast notifications */
+.toast {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: #1f2937;
+    border: 1px solid #374151;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+    animation: toastSlide 0.3s ease-out;
+}
+
+.toast.success {
+    border-color: #10b981;
+    background-color: rgba(16, 185, 129, 0.1);
+}
+
+.toast.error {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+@keyframes toastSlide {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Duplicate warning badge */
+.duplicate-badge {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+/* Loading spinner */
+.spinner {
+    border: 2px solid #374151;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

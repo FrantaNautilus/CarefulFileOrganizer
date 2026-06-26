@@ -1,0 +1,71 @@
+<!-- Queue partial for HTMX -->
+<div class="queue-list">
+    {% if actions %}
+    <div class="mb-2 text-sm text-gray-400 flex items-center gap-4">
+        <span>{{ summary.pending_actions }} pending action(s)</span>
+        {% if summary.move_count > 0 %}
+        <span class="text-blue-400">📦 {{ summary.move_count }} move(s)</span>
+        {% endif %}
+        {% if summary.rename_count > 0 %}
+        <span class="text-purple-400">✏️ {{ summary.rename_count }} rename(s)</span>
+        {% endif %}
+        {% if summary.copy_count > 0 %}
+        <span class="text-green-400">📋 {{ summary.copy_count }} copy(s)</span>
+        {% endif %}
+        {% if summary.delete_count > 0 %}
+        <span class="text-red-400">🗑️ {{ summary.delete_count }} delete(s)</span>
+        {% endif %}
+    </div>
+
+    <div class="space-y-1">
+        {% for action in actions %}
+        <div class="flex items-center gap-3 px-3 py-2 bg-gray-700 rounded">
+            <!-- Action type badge -->
+            <span class="px-2 py-1 rounded text-xs font-semibold
+                {% if action.action_type.value == 'move' %}bg-blue-600
+                {% elif action.action_type.value == 'rename' %}bg-purple-600
+                {% elif action.action_type.value == 'copy' %}bg-green-600
+                {% elif action.action_type.value == 'delete' %}bg-red-600
+                {% endif %}">
+                {% if action.action_type.value == 'move' %}📦 MOVE
+                {% elif action.action_type.value == 'rename' %}✏️ RENAME
+                {% elif action.action_type.value == 'copy' %}📋 COPY
+                {% elif action.action_type.value == 'delete' %}🗑️ DELETE
+                {% endif %}
+            </span>
+
+            <!-- Source path -->
+            <div class="flex-1 min-w-0">
+                <div class="text-sm truncate" title="{{ action.source_path }}">
+                    {{ action.source_path }}
+                </div>
+                {% if action.target_path %}
+                <div class="text-xs text-gray-400 flex items-center gap-1">
+                    <span>→</span>
+                    <span class="truncate" title="{{ action.target_path }}">{{ action.target_path }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Order -->
+            <span class="text-xs text-gray-500">#{{ action.order }}</span>
+
+            <!-- Unstage button -->
+            <button class="px-2 py-1 bg-gray-600 hover:bg-red-600 rounded text-xs"
+                    hx-delete="/api/unstage/{{ action.id }}"
+                    hx-target="#queue-content"
+                    hx-swap="innerHTML"
+                    title="Unstage this action">
+                ✖️
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center text-gray-500 py-8">
+        <div class="text-2xl mb-2">📭</div>
+        <div>No staged actions</div>
+        <div class="text-xs mt-2">Drag files from Source to Target to stage moves</div>
+    </div>
+    {% endif %}
+</div>
